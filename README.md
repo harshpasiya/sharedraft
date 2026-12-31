@@ -6,6 +6,12 @@ A small collaborative document editor. Write and format documents in the browser
 
 Built for the Ajaia AI-Native Full Stack Developer assignment.
 
+## Demo
+
+[![Watch the 75-second demo](media/demo-poster.jpg)](media/Sharedraft-Demo.mp4)
+
+A 75-second screen recording of the app, without sound.
+
 ## Run it locally
 
 You need Node.js 20.9 or newer. You do not need a database, an account or any environment variables.

@@ -17,6 +17,7 @@
 | `SUBMISSION.md` | This file |
 | `LIVE_URL.txt` | Link to the live app |
 | `VIDEO_URL.txt` | Link to the walkthrough video |
+| `product-demo.mp4` | A 75-second silent screen recording of the app |
 | `screenshots/` | Five pictures of the main screens |
 
 ## Check it in two minutes
