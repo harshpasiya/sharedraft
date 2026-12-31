@@ -113,7 +113,7 @@ time { min-height: 20px; color: var(--muted); font-size: 13px; }
 .toolbar select { min-height: 40px; background: #2d3563; border-color: transparent; color: #fff; }
 .tool { flex: none; min-width: 40px; min-height: 40px; padding: 0; display: inline-grid; place-items: center; border-color: transparent; background: none; font-size: 16px; font-weight: 500; }
 .tool:hover:not(:disabled) { background: #2d3563; border-color: transparent; }
-.tool[aria-pressed="true"] { background: var(--marker); color: var(--ink); }
+.tool[aria-pressed="true"], .tool[aria-pressed="true"]:hover:not(:disabled) { background: var(--marker); color: var(--ink); }
 .toolbar :focus-visible { outline-color: var(--marker); outline-offset: -3px; }
 .tool[aria-pressed="true"]:focus-visible { outline-color: var(--ink); }
 .divider { flex: none; width: 1px; height: 22px; margin: 0 5px; background: #4a527f; }
