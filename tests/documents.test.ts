@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type Db, openEmbedded } from "@/lib/db";
 import {
-  createDocument, deleteDocument, getDocument, listDocuments, listShares, removeShare, saveDocument, shareDocument,
+  acceptInvitation, createDocument, deleteDocument, getDocument, getInvitation, getSharing, listDocuments, listShares,
+  removeShare, saveDocument, setLink, shareDocument,
 } from "@/lib/documents";
 
 const text = (value: string, marks: string[] = []) => ({
@@ -61,6 +62,43 @@ describe("sharing", () => {
   it("rejects unknown people and sharing with yourself", async () => {
     await expect(shareDocument(db, "asha", id, "nobody@sharedraft.test", "viewer")).rejects.toMatchObject({ status: 404 });
     await expect(shareDocument(db, "asha", id, "asha@sharedraft.test", "viewer")).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe("sharing with a link", () => {
+  const tokenOf = async () => (await getSharing(db, "asha", id)).link!.token;
+
+  it("gives access to whoever opens the link, with the chosen role", async () => {
+    await setLink(db, "asha", id, "viewer");
+    await expect(getDocument(db, "chen", id)).rejects.toMatchObject({ status: 404 });
+    expect(await acceptInvitation(db, "chen", await tokenOf())).toBe(id);
+    expect((await getDocument(db, "chen", id)).role).toBe("viewer");
+  });
+
+  it("stops working when it is turned off, and a new link is different", async () => {
+    await setLink(db, "asha", id, "editor");
+    const old = await tokenOf();
+    await setLink(db, "asha", id, null);
+    await expect(getInvitation(db, old)).rejects.toMatchObject({ status: 404 });
+    await setLink(db, "asha", id, "editor");
+    expect(await tokenOf()).not.toBe(old);
+    await expect(acceptInvitation(db, "chen", old)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("does not change a role the owner gave, or the owner's own access", async () => {
+    await shareDocument(db, "asha", id, "ben@sharedraft.test", "viewer");
+    await setLink(db, "asha", id, "editor");
+    await acceptInvitation(db, "ben", await tokenOf());
+    await acceptInvitation(db, "asha", await tokenOf());
+    expect((await getDocument(db, "ben", id)).role).toBe("viewer");
+    expect((await getDocument(db, "asha", id)).role).toBe("owner");
+    expect(await listShares(db, "asha", id)).toHaveLength(1);
+  });
+
+  it("can only be managed by the owner", async () => {
+    await shareDocument(db, "asha", id, "ben@sharedraft.test", "editor");
+    await expect(setLink(db, "ben", id, "editor")).rejects.toMatchObject({ status: 403 });
+    await expect(getSharing(db, "ben", id)).rejects.toMatchObject({ status: 403 });
   });
 });
 

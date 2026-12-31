@@ -49,21 +49,21 @@ export function DocumentList({ documents }: { documents: DocumentSummary[] }) {
         <h1>Documents</h1>
         <div className="actions">
           <button onClick={() => fileInput.current?.click()} disabled={busy !== null}>
-            {busy === "import" ? "Importing…" : "Import file"}
+            {busy === "import" ? "Uploading…" : "Upload document"}
           </button>
           <button className="primary" onClick={() => run("create", () => api("/api/documents", "POST", {}))} disabled={busy !== null}>
             {busy === "create" ? "Creating…" : "New document"}
           </button>
           <input
-            ref={fileInput} type="file" accept=".txt,.md,.docx" hidden aria-label="Import file"
+            ref={fileInput} type="file" accept=".txt,.md,.docx" hidden aria-label="Upload document"
             onChange={(e) => { importFile(e.target.files?.[0]); e.target.value = ""; }}
           />
         </div>
       </div>
-      <p className="hint">Import a <b>.txt</b>, <b>.md</b> or <b>.docx</b> file up to 2 MB, or drop it anywhere on this page. It becomes a new document.</p>
+      <p className="hint">Upload a <b>Word</b> (.docx), <b>Markdown</b> (.md) or <b>text</b> (.txt) file up to 2 MB, or drop it anywhere on this page. You can then edit and share it.</p>
       {error && <p className="error" role="alert">{error}</p>}
 
-      <Section title="Owned by you" documents={owned} empty="You haven't created a document yet. Start a new one or import a file." />
+      <Section title="Owned by you" documents={owned} empty="You haven't created a document yet. Start a new one or upload a file." />
       <Section title="Shared with you" documents={shared} empty="Nothing here yet. Documents other people share with you will appear here." />
     </main>
   );

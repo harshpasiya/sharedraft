@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJson, route } from "@/lib/api";
 import { getDb } from "@/lib/db";
-import { listShares, shareDocument } from "@/lib/documents";
+import { getSharing, shareDocument } from "@/lib/documents";
 import { requireUser } from "@/lib/session";
 
 type Context = { params: Promise<{ id: string }> };
@@ -11,7 +11,7 @@ const Body = z.object({ email: z.string().min(1), role: z.enum(["viewer", "edito
 
 export const GET = route(async (_request: Request, { params }: Context) => {
   const user = await requireUser();
-  return NextResponse.json(await listShares(await getDb(), user.id, (await params).id));
+  return NextResponse.json(await getSharing(await getDb(), user.id, (await params).id));
 });
 
 export const POST = route(async (request: Request, { params }: Context) => {
@@ -20,5 +20,5 @@ export const POST = route(async (request: Request, { params }: Context) => {
   const db = await getDb();
   const { id } = await params;
   await shareDocument(db, user.id, id, email, role);
-  return NextResponse.json(await listShares(db, user.id, id));
+  return NextResponse.json(await getSharing(db, user.id, id));
 });

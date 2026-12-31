@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import type { JSONContent } from "@tiptap/core";
 import type { Db } from "./db";
 import { EMPTY_DOC, validateContent } from "./editor-schema";
@@ -17,6 +18,8 @@ export interface DocumentDetail {
   ownerName: string; updatedBy: string; updatedByName: string; updatedAt: string;
 }
 export interface Share { userId: string; name: string; email: string; role: ShareRole }
+export interface ShareLink { token: string; role: ShareRole }
+export interface Sharing { people: Share[]; link: ShareLink | null }
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const NOT_FOUND = "This document does not exist, or you do not have access to it.";
@@ -129,7 +132,7 @@ export async function shareDocument(
 ): Promise<void> {
   await requireOwner(db, userId, id, "manage sharing");
   const [target] = await db.query<User>(`select id, name, email from users where email = lower(trim($1))`, [email]);
-  if (!target) throw new AppError(404, "No user has that email address.");
+  if (!target) throw new AppError(404, "No account uses this email yet. Turn on the link below and send it to them.");
   if (target.id === userId) throw new AppError(400, "You already own this document.");
   await db.query(
     `insert into shares (document_id, user_id, role) values ($1, $2, $3)
@@ -141,4 +144,44 @@ export async function shareDocument(
 export async function removeShare(db: Db, userId: string, id: string, targetId: string): Promise<void> {
   await requireOwner(db, userId, id, "manage sharing");
   await db.query(`delete from shares where document_id = $1 and user_id = $2`, [id, targetId]);
+}
+
+export async function getSharing(db: Db, userId: string, id: string): Promise<Sharing> {
+  const people = await listShares(db, userId, id);
+  const [row] = await db.query<{ token: string | null; role: ShareRole }>(
+    `select link_token as token, link_role as role from documents where id = $1`, [id]);
+  return { people, link: row?.token ? { token: row.token, role: row.role } : null };
+}
+
+/** Changing the role keeps the link. Turning it off and on again makes a new one, so old copies stop working. */
+export async function setLink(db: Db, userId: string, id: string, role: ShareRole | null): Promise<void> {
+  await requireOwner(db, userId, id, "manage sharing");
+  await db.query(
+    `update documents set link_role = $2::text,
+            link_token = case when $2::text is null then null else coalesce(link_token, $3) end
+      where id = $1`,
+    [id, role, randomBytes(24).toString("base64url")],
+  );
+}
+
+export interface Invitation { documentId: string; title: string; ownerName: string; role: ShareRole }
+
+export async function getInvitation(db: Db, token: string): Promise<Invitation> {
+  const [row] = await db.query<Invitation>(
+    `select d.id as "documentId", d.title, u.name as "ownerName", d.link_role as role
+       from documents d join users u on u.id = d.owner_id where d.link_token = $1`, [token]);
+  if (!row) throw new AppError(404, "This link does not work any more. Ask the owner for a new one.");
+  return row;
+}
+
+/** Someone who already has access keeps the role the owner gave them. */
+export async function acceptInvitation(db: Db, userId: string, token: string): Promise<string> {
+  const { documentId } = await getInvitation(db, token);
+  await db.query(
+    `insert into shares (document_id, user_id, role)
+     select id, $2, link_role from documents where link_token = $1 and owner_id <> $2
+     on conflict (document_id, user_id) do nothing`,
+    [token, userId],
+  );
+  return documentId;
 }

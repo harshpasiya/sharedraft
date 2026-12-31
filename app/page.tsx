@@ -3,7 +3,6 @@ import { Avatar } from "@/components/avatar";
 import { Brand } from "@/components/brand";
 import { SignIn } from "@/components/sign-in";
 import { currentUser } from "@/lib/session";
-import { DEMO_USERS } from "@/lib/schema";
 
 export default async function Home() {
   if (await currentUser()) redirect("/documents");
@@ -12,13 +11,8 @@ export default async function Home() {
       <div className="welcome-text">
         <Brand />
         <h1>Write it together. <mark>Lose nothing.</mark></h1>
-        <p className="lead">Start a document or bring one from Word. Share it, and choose who can edit and who can only read.</p>
-        <h2>Choose a person to try it as</h2>
-        <SignIn users={DEMO_USERS.map((u) => ({ ...u }))} />
-        <p className="hint">
-          Demo accounts have no password and anyone with this link can open them, so please don&apos;t add private
-          information. To test sharing, open a private window as a second person.
-        </p>
+        <p className="lead">Upload a Word file or start a new page. Share it with anyone, and decide who can edit.</p>
+        <SignIn />
       </div>
       <Example />
     </main>
