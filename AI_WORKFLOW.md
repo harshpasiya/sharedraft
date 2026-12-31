@@ -1,0 +1,34 @@
+# AI workflow note
+
+## Tools
+
+**Claude Code** (Claude Opus 5.6) in the terminal, with browser control for checking the running app. Claude Code wrote most of the code, tests and documentation in this repository. I set the scope and constraints, and I am responsible for the result.
+
+## Where it saved time
+
+- **Turning the brief into a plan** before any code: what to build deeply, what to cut, and which failures matter most.
+- **Writing the rules and their tests together.** Access and saving rules were tested before any screen existed.
+- **Checking the running app.** The AI used the app in a real browser, including awkward cases such as two people saving at once.
+
+## What was changed after checking
+
+| Generated first | Problem found | Now |
+| --- | --- | --- |
+| Loading another person's changes went into the undo history | Pressing Undo could bring back text someone else had replaced | Loaded changes are kept out of the undo history |
+| Leaving the page waited for one running save | A second save could start in between | It waits until no save is running |
+| Conflict message always named the last person to save | Editing in two tabs told Asha that "Asha Rao" had changed the document | It says you saved in another tab |
+| Every test started its own database | The tests took 27 seconds, too slow to run often | One database, cleared before each test: 5 seconds |
+| Page check for other people's changes ran at any time | It could replace a document name while someone was typing it | It waits until renaming is finished |
+
+## What was rejected
+
+- **Real-time editing.** Impressive in a demo, but it needs a socket server and merge logic. Safe saving with a clear choice was a better use of the time.
+- **Storing HTML.** Simpler, but it makes unsafe content and broken formatting harder to rule out. Content is stored as JSON and checked on every save.
+- **A required database for local setup.** Reviewers can run the app without an account.
+
+## How the result was verified
+
+- **Correctness:** 16 automated tests against a real Postgres engine. They cover who can read, edit, share and delete, formatting that survives saving, two saves at the same moment, and each import type.
+- **Security:** requests sent straight to the API, bypassing the screens. A stranger gets 404, a forged cookie gets 401, and an editor who tries to share or delete gets 403.
+- **Experience:** the main flow in a browser as three different people: create, format, rename, share, view only, conflict, and access removed while the page was open.
+- **Reliability:** data still there after a server restart, and a 116-question Word document imported with its headings.
