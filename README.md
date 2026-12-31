@@ -2,6 +2,8 @@
 
 A small collaborative document editor. Write and format documents in the browser, import existing files, and share them with people who can view or edit.
 
+**Live app:** https://sharedraft-orpin.vercel.app
+
 Built for the Ajaia AI-Native Full Stack Developer assignment.
 
 ## Run it locally
@@ -46,7 +48,7 @@ Sign-in is mocked. Choose a person on the first page; there is no password.
 
 **Supported: `.txt`, `.md` and `.docx`, up to 2 MB.** The file becomes a new document you can edit. Text files must be UTF-8.
 
-Headings, bold, italic, underline (Word), lists and links are kept. Images and table layout are not, and the app tells you when it leaves them out. `samples/Client brief.md` is a file you can try.
+Headings, bold, italic, underline (Word), lists and links are kept. Images and table layout are not, and the app tells you when it leaves them out. The `samples` folder has a Markdown and a Word file you can try.
 
 ## Deploy
 

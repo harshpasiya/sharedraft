@@ -37,6 +37,8 @@ The rules in `lib/documents.ts` take a database and a user ID and know nothing a
 
 **PGlite locally, Postgres when deployed.** Both run the same SQL. Reviewers can start the app with two commands and no account.
 
+**Fast first view.** The server sends the document as ready-made HTML, so it can be read before the editor code has loaded. The document list sends only the first lines of each document. The app and its database run in the same region, and there is one small web font and no UI library.
+
 **Mocked sign-in.** Three seeded people and a signed, HTTP-only cookie. The cookie cannot be forged, but anyone can choose any demo person. The rest of the app depends only on `currentUser()`, so real sign-in would replace one file.
 
 **Import creates a new document.** Merging into an open draft raises questions about position and undo. A new document is predictable and cannot damage existing work.
