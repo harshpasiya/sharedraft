@@ -3,13 +3,13 @@ import { importFile } from "@/lib/import-file";
 import { previewLines } from "@/lib/preview";
 
 it("shows the first lines of a document, without empty ones", async () => {
-  const file = new TextEncoder().encode("# Plan\n\nShip **to**day\n\n- one\n- two");
+  const file = new TextEncoder().encode("# Plan\n\nShip **to**day\n\n- one\n\n1. two");
   const { content } = await importFile("plan.md", file);
   expect(previewLines([{ type: "paragraph" }, ...content.content!])).toEqual([
     { kind: "heading", text: "Plan" },
     { kind: "text", text: "Ship today" },
     { kind: "item", text: "one" },
-    { kind: "item", text: "two" },
+    { kind: "text", text: "1. two" },
   ]);
 });
 
