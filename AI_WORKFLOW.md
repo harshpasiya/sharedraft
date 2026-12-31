@@ -18,6 +18,7 @@
 | Leaving the page waited for one running save | A second save could start in between | It waits until no save is running |
 | Conflict message always named the last person to save | Editing in two tabs told Asha that "Asha Rao" had changed the document | It says you saved in another tab |
 | Every test started its own database | The tests took 27 seconds, too slow to run often | One database, cleared before each test: 5 seconds |
+| The editor page stayed blank until its code had loaded | Slow first view on a weak connection | The server sends the text ready to read |
 | Page check for other people's changes ran at any time | It could replace a document name while someone was typing it | It waits until renaming is finished |
 
 ## What was rejected
@@ -31,4 +32,5 @@
 - **Correctness:** 18 automated tests against a real Postgres engine. They cover who can read, edit, share and delete, formatting that survives saving, two saves at the same moment, and each import type.
 - **Security:** requests sent straight to the API, bypassing the screens. A stranger gets 404, a forged cookie gets 401, and an editor who tries to share or delete gets 403.
 - **Experience:** the main flow in a browser as three different people: create, format, rename, share, view only, conflict, and access removed while the page was open.
+- **Live site:** the access rules, Word import, sharing and conflict message were checked again after deployment. Opening a document from India showed its text in about 0.7 seconds, with 326 KB downloaded in total.
 - **Reliability:** data still there after a server restart, and a 116-question Word document imported with its headings.

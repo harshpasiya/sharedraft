@@ -1,0 +1,45 @@
+# Submission: Sharedraft
+
+**Harsh Pasiyawala** · Ajaia AI-Native Full Stack Developer assignment
+
+- **Live app:** https://sharedraft-orpin.vercel.app
+- **Code:** https://github.com/harshpasiya/sharedraft
+- **Video:** see `VIDEO_URL.txt`
+
+## What is in this folder
+
+| Item | What it is |
+| --- | --- |
+| `source-code/` | The full project, the same as the GitHub repository |
+| `README.md` | How to run it, demo accounts, supported file types, known limits |
+| `ARCHITECTURE.md` | What I prioritised and why |
+| `AI_WORKFLOW.md` | How I used AI, what was changed, how the result was checked |
+| `SUBMISSION.md` | This file |
+| `LIVE_URL.txt` | Link to the live app |
+| `VIDEO_URL.txt` | Link to the walkthrough video |
+| `screenshots/` | Five pictures of the main screens |
+
+## Check it in two minutes
+
+There are no passwords. Choose a person on the first page.
+
+1. Continue as **Asha Rao**. "Launch plan" is owned by Asha. "Customer questions" is shared with Asha by Ben.
+2. In a private window, continue as **Ben Carter**. Ben can edit "Launch plan".
+3. Continue as **Chen Li**. Chen can only view it.
+4. As anyone, select **Import file** and choose a file from `source-code/samples`.
+
+| Person | Email for the Share box |
+| --- | --- |
+| Asha Rao | asha@sharedraft.test |
+| Ben Carter | ben@sharedraft.test |
+| Chen Li | chen@sharedraft.test |
+
+**To run it locally:** Node.js 20.9 or newer, then `npm install` and `npm run dev` in `source-code`. No database or account is needed.
+
+## Status
+
+**Works end to end:** create, rename, format, autosave, reopen and delete; import of .txt, .md and .docx; sharing with view or edit access, changing and removing access; protection when two people edit at once; 18 automated tests.
+
+**Simplified on purpose:** sign-in uses three demo people without passwords. Changes from others appear after they are saved, within about 10 seconds, not letter by letter. Import leaves out images and table layout, and says so.
+
+**Next, with another 2 to 4 hours:** version history, real sign-in with invitations, browser tests in CI, and export to Markdown and Word.
