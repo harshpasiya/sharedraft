@@ -18,6 +18,7 @@ Browser (Tiptap editor, autosave)
 app/api/*            reads the session, validates the request shape
    |
 lib/documents.ts     every document and sharing rule
+lib/accounts.ts      sign-up and password checks
 lib/import-file.ts   .txt / .md / .docx to editor JSON
    |
 lib/db.ts            Postgres (hosted) or PGlite (local, tests)
@@ -25,7 +26,7 @@ lib/db.ts            Postgres (hosted) or PGlite (local, tests)
 
 The rules in `lib/documents.ts` take a database and a user ID and know nothing about HTTP. That is why the tests can run them against a real Postgres engine without mocks.
 
-**Tables:** `users`, `documents` (content as JSON, plus a version number), `shares` (document, person, `viewer` or `editor`).
+**Tables:** `users`, `documents` (content as JSON, a version number and an optional share link), `shares` (document, person, `viewer` or `editor`), `login_failures`.
 
 ## Main decisions
 
@@ -39,7 +40,9 @@ The rules in `lib/documents.ts` take a database and a user ID and know nothing a
 
 **Fast first view.** The server sends the document as ready-made HTML, so it can be read before the editor code has loaded. The document list sends only the first lines of each document. The app and its database run in the same region, and there is one small web font and no UI library.
 
-**Mocked sign-in.** Three seeded people and a signed, HTTP-only cookie. The cookie cannot be forged, but anyone can choose any demo person. The rest of the app depends only on `currentUser()`, so real sign-in would replace one file.
+**Real accounts, without an extra service.** People sign up with an email and password. Passwords are hashed with scrypt, sessions are signed HTTP-only cookies that expire, and repeated wrong passwords are blocked. The brief allows mocked accounts, but sharing only makes sense if you can share with a real person. Three demo people remain so reviewers can look around without signing up.
+
+**Links for people without an account.** Without an email service the app cannot prove who owns an address. If it kept a "pending share" for an email, anyone could sign up with that address and open the document. A long random link avoids this: only someone who received it can use it. The owner can turn it off, and turning it on again makes a new link.
 
 **Import creates a new document.** Merging into an open draft raises questions about position and undo. A new document is predictable and cannot damage existing work.
 
@@ -58,6 +61,6 @@ Live cursors, comments, version history, folders, search, images and tables.
 ## With another 2 to 4 hours
 
 1. **Version history.** Saves already carry version numbers, so keeping snapshots and restoring one is a small step. It would also soften conflicts.
-2. **Real sign-in** with email links, and invitations for people without an account.
+2. **Email:** verify addresses, reset passwords and send invitations.
 3. **Browser tests in CI** for the share and conflict flows, which were checked by hand here.
 4. **Export** to Markdown and Word.

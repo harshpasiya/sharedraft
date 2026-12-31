@@ -8,9 +8,9 @@ Built for the Ajaia AI-Native Full Stack Developer assignment.
 
 ## Demo
 
-[![Watch the 75-second demo](media/demo-poster.jpg)](media/Sharedraft-Demo.mp4)
+[![Watch the demo](media/demo-poster.jpg)](media/Sharedraft-Demo.mp4)
 
-A 75-second screen recording of the app, without sound.
+An 80-second screen recording of the app, without sound.
 
 ## Run it locally
 
@@ -29,28 +29,35 @@ Open http://localhost:3000. Data is saved in `./.data` using PGlite, a Postgres 
 | `npm run typecheck` | Checks types |
 | `npm run build && npm start` | Runs the production build |
 
-## Demo accounts
+## Accounts
 
-Sign-in is mocked. Choose a person on the first page; there is no password.
+Create an account with your name, email and password. To look around quickly, use a demo person from the first page. They have no password, so anyone can open them.
 
-| Name | Email |
+| Demo person | Email |
 | --- | --- |
 | Asha Rao | asha@sharedraft.test |
 | Ben Carter | ben@sharedraft.test |
 | Chen Li | chen@sharedraft.test |
 
-**To check sharing:** sign in as Asha, create a document, select **Share** and add `ben@sharedraft.test`. Open a private window and sign in as Ben. The document is under **Shared with you**. Change Ben to **Can view**, or remove Ben, and Ben's open page follows within about 10 seconds.
+**To check sharing with a real person:**
+
+1. Create an account and upload `samples/Meeting notes.docx`.
+2. Select **Share**. If the other person has an account, add their email. If not, set **Share with a link** and copy the link.
+3. Open the link in a private window and create a second account. The document opens with the access you chose.
+4. In the first window, change that person to **Can view**. Their open page follows within about 10 seconds.
 
 ## What it does
 
 - Create, rename, edit, reopen and delete documents
 - Bold, italic, underline, three heading levels, bulleted and numbered lists, undo and redo
 - Saves by itself shortly after you stop typing, and shows whether the text is saved
-- Shares with view or edit access; the owner can change or remove access
+- Sign up, sign in and sign out with an email and password
+- Shares by email with anyone who has an account, or by link with anyone else
+- View or edit access; the owner can change it, remove it, or turn the link off
 - Lists documents you own separately from documents shared with you
 - If two people edit at once, the later save is stopped and that person chooses what to keep, so nobody's text is overwritten silently
 
-## File import
+## File upload
 
 **Supported: `.txt`, `.md` and `.docx`, up to 2 MB.** The file becomes a new document you can edit. Text files must be UTF-8.
 
@@ -65,11 +72,13 @@ The app runs on Vercel with any Postgres database, such as Neon's free plan. Set
 | `DATABASE_URL` | Postgres connection string |
 | `SESSION_SECRET` | A long random string that signs the session cookie |
 
-Tables and demo accounts are created on the first request.
+Tables and demo people are created on the first request.
 
 ## Known limits
 
-- Demo accounts have no password, so anyone with the link can use them. Do not store private text.
+- Email addresses are not verified and there is no password reset yet, because both need an email service.
+- Demo people are open to everyone. Do not keep private text in them.
+- While a link is on, someone you removed can use it to come back. Turn the link off to prevent that.
 - Changes from other people appear when saved, within about 10 seconds. There is no live typing or cursors.
 - No comments or version history.
 
