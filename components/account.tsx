@@ -20,7 +20,7 @@ export function Account({ user, beforeLeave }: { user: User; beforeLeave?: () =>
     <div className="account">
       <Avatar name={user.name} />
       <span className="account-name">{user.name}</span>
-      <button className="link" onClick={signOut}>Switch user</button>
+      <button className="quiet" onClick={signOut}>Switch user</button>
     </div>
   );
 }

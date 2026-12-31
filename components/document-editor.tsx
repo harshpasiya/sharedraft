@@ -2,19 +2,28 @@
 
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { api, messageOf, RequestError } from "@/lib/client";
 import type { DocumentDetail, User } from "@/lib/documents";
 import { extensions } from "@/lib/editor-schema";
 import { Account } from "./account";
 import { DeleteDialog } from "./delete-dialog";
+import { Icon } from "./icon";
 import { ShareDialog } from "./share-dialog";
 import { Toolbar } from "./toolbar";
 import { type SaveState, useAutosave } from "./use-autosave";
 
 const CHECK_EVERY = 10_000;
 
-export function DocumentEditor({ user, initial, notice }: { user: User; initial: DocumentDetail; notice?: string }) {
+interface Props {
+  user: User;
+  initial: DocumentDetail;
+  notice?: string;
+  /** The document as plain HTML from the server, readable before the editor's code has loaded. */
+  children: ReactNode;
+}
+
+export function DocumentEditor({ user, initial, notice, children }: Props) {
   const router = useRouter();
   const [title, setTitle] = useState(initial.title);
   const [savedTitle, setSavedTitle] = useState(initial.title);
@@ -35,6 +44,7 @@ export function DocumentEditor({ user, initial, notice }: { user: User; initial:
   });
 
   useEffect(() => { editor?.setEditable(canEdit, false); }, [editor, canEdit]);
+  useEffect(() => { if (editor?.isEmpty && editor.isEditable) editor.commands.focus(); }, [editor]);
   useEffect(() => { document.title = `${savedTitle} · Sharedraft`; }, [savedTitle]);
 
   const show = useCallback((doc: DocumentDetail) => {
@@ -106,7 +116,7 @@ export function DocumentEditor({ user, initial, notice }: { user: User; initial:
   return (
     <div className="editor-page">
       <header className="bar">
-        <button className="link back" onClick={goBack}>Documents</button>
+        <button className="quiet back" aria-label="Back to documents" onClick={goBack}><Icon name="back" /> <span>Documents</span></button>
         <input
           id="document-title" className="title" aria-label="Document name" value={title} maxLength={120} readOnly={!canEdit}
           onChange={(e) => setTitle(e.target.value)} onBlur={renamed}
@@ -119,14 +129,14 @@ export function DocumentEditor({ user, initial, notice }: { user: User; initial:
         <span className="spacer" />
         {role === "owner" && (
           <>
-            <button onClick={() => setDialog("delete")}>Delete</button>
+            <button className="quiet" onClick={() => setDialog("delete")}>Delete</button>
             <button className="primary" onClick={() => setDialog("share")}>Share</button>
           </>
         )}
         <Account user={user} beforeLeave={flush} />
       </header>
 
-      {canEdit && editor && <Toolbar editor={editor} />}
+      {canEdit && (editor ? <Toolbar editor={editor} /> : <div className="toolbar" />)}
 
       <div className="notices" aria-live="polite">
         {role !== "owner" && !noAccess && (
@@ -154,7 +164,7 @@ export function DocumentEditor({ user, initial, notice }: { user: User; initial:
         )}
       </div>
 
-      <main className="paper"><EditorContent editor={editor} /></main>
+      <main className="paper">{editor ? <EditorContent editor={editor} /> : children}</main>
 
       {dialog === "share" && <ShareDialog documentId={initial.id} title={title} owner={user} onClose={() => setDialog(null)} />}
       {dialog === "delete" && (

@@ -2,6 +2,7 @@
 
 import { type Editor, useEditorState } from "@tiptap/react";
 import type { ReactNode } from "react";
+import { Icon } from "./icon";
 
 export function Toolbar({ editor }: { editor: Editor }) {
   const active = useEditorState({
@@ -39,15 +40,11 @@ export function Toolbar({ editor }: { editor: Editor }) {
       <Tool label="Italic" hint="Ctrl+I" on={active.italic} act={() => run().toggleItalic().run()}><i>I</i></Tool>
       <Tool label="Underline" hint="Ctrl+U" on={active.underline} act={() => run().toggleUnderline().run()}><u>U</u></Tool>
       <span className="divider" />
-      <Tool label="Bulleted list" on={active.bullets} act={() => run().toggleBulletList().run()}>
-        <Lines><circle cx="3" cy="4" r="1.3" /><circle cx="3" cy="9" r="1.3" /><circle cx="3" cy="14" r="1.3" /></Lines>
-      </Tool>
-      <Tool label="Numbered list" on={active.numbers} act={() => run().toggleOrderedList().run()}>
-        <Lines>{[1, 2, 3].map((n) => <text key={n} x="0.5" y={1 + n * 5} fontSize="6">{n}</text>)}</Lines>
-      </Tool>
+      <Tool label="Bulleted list" on={active.bullets} act={() => run().toggleBulletList().run()}><Icon name="bullets" /></Tool>
+      <Tool label="Numbered list" on={active.numbers} act={() => run().toggleOrderedList().run()}><Icon name="numbers" /></Tool>
       <span className="divider" />
-      <Tool label="Undo" hint="Ctrl+Z" disabled={!active.canUndo} act={() => run().undo().run()}>Undo</Tool>
-      <Tool label="Redo" hint="Ctrl+Y" disabled={!active.canRedo} act={() => run().redo().run()}>Redo</Tool>
+      <Tool label="Undo" hint="Ctrl+Z" disabled={!active.canUndo} act={() => run().undo().run()}><Icon name="undo" /></Tool>
+      <Tool label="Redo" hint="Ctrl+Y" disabled={!active.canRedo} act={() => run().redo().run()}><Icon name="redo" /></Tool>
     </div>
   );
 }
@@ -62,14 +59,5 @@ function Tool({ label, hint, on, disabled, act, children }: {
     >
       {children}
     </button>
-  );
-}
-
-function Lines({ children }: { children: ReactNode }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-      {children}
-      {[4, 9, 14].map((y) => <rect key={y} x="7" y={y - 0.75} width="10" height="1.5" rx=".75" />)}
-    </svg>
   );
 }

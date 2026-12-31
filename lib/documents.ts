@@ -2,13 +2,15 @@ import type { JSONContent } from "@tiptap/core";
 import type { Db } from "./db";
 import { EMPTY_DOC, validateContent } from "./editor-schema";
 import { AppError } from "./errors";
+import { type PreviewLine, previewLines } from "./preview";
 
 export type ShareRole = "viewer" | "editor";
 export type Role = "owner" | ShareRole;
 
 export interface User { id: string; name: string; email: string }
 export interface DocumentSummary {
-  id: string; title: string; role: Role; ownerName: string; updatedAt: string; sharedWith: number;
+  id: string; title: string; role: Role; ownerName: string; updatedAt: string;
+  sharedWith: string[]; preview: PreviewLine[];
 }
 export interface DocumentDetail {
   id: string; title: string; content: JSONContent; version: number; role: Role;
@@ -27,10 +29,12 @@ export function cleanTitle(title: string): string {
 }
 
 export async function listDocuments(db: Db, userId: string): Promise<DocumentSummary[]> {
-  return db.query<DocumentSummary>(
+  const rows = await db.query<Omit<DocumentSummary, "preview"> & { blocks: JSONContent[] }>(
     `select d.id, d.title, o.name as "ownerName", d.updated_at as "updatedAt",
             case when d.owner_id = $1 then 'owner' else s.role end as role,
-            (select count(*)::int from shares x where x.document_id = d.id) as "sharedWith"
+            array(select u.name from shares x join users u on u.id = x.user_id
+                   where x.document_id = d.id order by x.created_at) as "sharedWith",
+            jsonb_path_query_array(d.content, '$.content[0 to 7]') as blocks
        from documents d
        join users o on o.id = d.owner_id
        left join shares s on s.document_id = d.id and s.user_id = $1
@@ -38,6 +42,7 @@ export async function listDocuments(db: Db, userId: string): Promise<DocumentSum
       order by d.updated_at desc`,
     [userId],
   );
+  return rows.map(({ blocks, ...row }) => ({ ...row, preview: previewLines(blocks) }));
 }
 
 /** Every read and write goes through here. No access looks the same as "does not exist". */

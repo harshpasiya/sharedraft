@@ -11,6 +11,8 @@ async function connect(): Promise<Db> {
   if (url) {
     const { Pool } = await import("pg");
     const pool = new Pool({ connectionString: url, max: 3 });
+    // Hosted databases close idle connections. Without a listener that would stop the process.
+    pool.on("error", (error) => console.error("Idle database connection closed:", error.message));
     await pool.query(SETUP_SQL);
     return { query: async (text, params) => (await pool.query(text, params)).rows };
   }

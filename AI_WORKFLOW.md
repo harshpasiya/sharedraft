@@ -28,7 +28,7 @@
 
 ## How the result was verified
 
-- **Correctness:** 16 automated tests against a real Postgres engine. They cover who can read, edit, share and delete, formatting that survives saving, two saves at the same moment, and each import type.
+- **Correctness:** 18 automated tests against a real Postgres engine. They cover who can read, edit, share and delete, formatting that survives saving, two saves at the same moment, and each import type.
 - **Security:** requests sent straight to the API, bypassing the screens. A stranger gets 404, a forged cookie gets 401, and an editor who tries to share or delete gets 403.
 - **Experience:** the main flow in a browser as three different people: create, format, rename, share, view only, conflict, and access removed while the page was open.
 - **Reliability:** data still there after a server restart, and a 116-question Word document imported with its headings.

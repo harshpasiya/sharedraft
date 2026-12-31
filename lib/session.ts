@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { getDb } from "./db";
 import type { User } from "./documents";
 import { AppError } from "./errors";
@@ -26,7 +27,8 @@ export async function endSession(): Promise<void> {
   (await cookies()).delete(COOKIE);
 }
 
-export async function currentUser(): Promise<User | null> {
+/** Cached per request, because a page and its title both ask who is signed in. */
+export const currentUser = cache(async (): Promise<User | null> => {
   const [userId, signature] = ((await cookies()).get(COOKIE)?.value ?? "").split(".");
   if (!userId || !signature) return null;
   const given = Buffer.from(signature);
@@ -34,7 +36,7 @@ export async function currentUser(): Promise<User | null> {
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   const [user] = await (await getDb()).query<User>(`select id, name, email from users where id = $1`, [userId]);
   return user ?? null;
-}
+});
 
 export async function requireUser(): Promise<User> {
   const user = await currentUser();

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { api, messageOf } from "@/lib/client";
 import type { DocumentSummary } from "@/lib/documents";
+import { Avatar, personClass } from "./avatar";
 import { TimeAgo } from "./time-ago";
 
 export function DocumentList({ documents }: { documents: DocumentSummary[] }) {
@@ -59,7 +60,7 @@ export function DocumentList({ documents }: { documents: DocumentSummary[] }) {
           />
         </div>
       </div>
-      <p className="hint">Import a .txt, .md or .docx file up to 2 MB. You can also drop it on this page. It becomes a new document.</p>
+      <p className="hint">Import a <b>.txt</b>, <b>.md</b> or <b>.docx</b> file up to 2 MB, or drop it anywhere on this page. It becomes a new document.</p>
       {error && <p className="error" role="alert">{error}</p>}
 
       <Section title="Owned by you" documents={owned} empty="You haven't created a document yet. Start a new one or import a file." />
@@ -71,26 +72,28 @@ export function DocumentList({ documents }: { documents: DocumentSummary[] }) {
 function Section({ title, documents, empty }: { title: string; documents: DocumentSummary[]; empty: string }) {
   return (
     <section>
-      <h2>{title}</h2>
+      <h2>{title} {documents.length > 0 && <span className="count">{documents.length}</span>}</h2>
       {documents.length === 0 ? <p className="empty">{empty}</p> : (
-        <ul className="rows">
-          {documents.map((d) => (
-            <li key={d.id}>
-              <Link href={`/documents/${d.id}`} prefetch={false}>
-                <span className="row-title">{d.title}</span>
-                <span className="row-meta">{describe(d)}</span>
-                <TimeAgo date={d.updatedAt} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ul className="cards">{documents.map((d) => <li key={d.id}><Card document={d} /></li>)}</ul>
       )}
     </section>
   );
 }
 
-function describe(d: DocumentSummary): string {
-  if (d.role !== "owner") return `${d.ownerName} · ${d.role === "editor" ? "You can edit" : "View only"}`;
-  if (d.sharedWith === 0) return "Only you";
-  return `Shared with ${d.sharedWith} ${d.sharedWith === 1 ? "person" : "people"}`;
+function Card({ document: d }: { document: DocumentSummary }) {
+  return (
+    <Link href={`/documents/${d.id}`} className={`card ${personClass(d.ownerName)}`}>
+      <span className="sheet" aria-hidden="true">
+        {d.preview.length === 0 && <span className="line-text">Empty page</span>}
+        {d.preview.map((line, i) => <span key={i} className={`line-${line.kind}`}>{line.text}</span>)}
+      </span>
+      <span className="card-title">{d.title}</span>
+      <span className="card-meta">
+        {d.role === "owner"
+          ? d.sharedWith.length === 0 ? "Only you" : <>Shared with {d.sharedWith.map((name) => <Avatar key={name} name={name} />)}<span className="visually-hidden">{d.sharedWith.join(", ")}</span></>
+          : <><Avatar name={d.ownerName} /> {d.ownerName}<span className="tag">{d.role === "editor" ? "Can edit" : "View only"}</span></>}
+      </span>
+      <TimeAgo date={d.updatedAt} />
+    </Link>
+  );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Account } from "@/components/account";
+import { Brand } from "@/components/brand";
 import { DocumentList } from "@/components/document-list";
 import { getDb } from "@/lib/db";
 import { listDocuments } from "@/lib/documents";
@@ -15,7 +16,8 @@ export default async function Documents() {
   return (
     <>
       <header className="bar">
-        <span className="brand">Sharedraft</span>
+        <Brand />
+        <span className="spacer" />
         <Account user={user} />
       </header>
       {/* Dates become strings here, the same shape the API returns. */}

@@ -1,3 +1,4 @@
+import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -5,6 +6,7 @@ import { cache } from "react";
 import { DocumentEditor } from "@/components/document-editor";
 import { getDb } from "@/lib/db";
 import { getDocument } from "@/lib/documents";
+import { extensions } from "@/lib/editor-schema";
 import { AppError } from "@/lib/errors";
 import { currentUser } from "@/lib/session";
 
@@ -38,5 +40,9 @@ export default async function DocumentPage({ params, searchParams }: Props) {
       </main>
     );
   }
-  return <DocumentEditor key={id} user={user} initial={JSON.parse(JSON.stringify(document))} notice={notice?.slice(0, 200)} />;
+  return (
+    <DocumentEditor key={id} user={user} initial={JSON.parse(JSON.stringify(document))} notice={notice?.slice(0, 200)}>
+      <div className="tiptap">{renderToReactElement({ content: document.content, extensions })}</div>
+    </DocumentEditor>
+  );
 }
