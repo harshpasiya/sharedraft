@@ -40,8 +40,8 @@ Create your own account, or choose a demo person on the first page (no password)
 
 ## Status
 
-**Works end to end:** create, rename, format, autosave, reopen and delete; upload of .txt, .md and .docx; accounts with email and password; sharing by email or link with view or edit access, changing and removing access; protection when two people edit at once; 29 automated tests.
+**Works end to end:** create, rename, format, autosave, reopen and delete; upload of .txt, .md and .docx; accounts with email and password; sharing by email or link with view or edit access, changing and removing access; protection when two people edit at once; 30 rule tests and 20 browser tests.
 
 **Simplified on purpose:** email addresses are not verified and there is no password reset, because both need an email service. Changes from others appear after they are saved, within about 10 seconds, not letter by letter. Upload leaves out images and table layout, and says so.
 
-**Next, with another 2 to 4 hours:** version history, email verification with password reset, browser tests in CI, and export to Markdown and Word.
+**Next, with another 2 to 4 hours:** version history, email verification with password reset, running the tests in CI, and export to Markdown and Word.

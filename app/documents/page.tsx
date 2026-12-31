@@ -21,7 +21,7 @@ export default async function Documents() {
         <Account user={user} />
       </header>
       {/* Dates become strings here, the same shape the API returns. */}
-      <DocumentList documents={JSON.parse(JSON.stringify(documents))} />
+      <DocumentList renderedAt={Date.now()} documents={JSON.parse(JSON.stringify(documents))} />
     </>
   );
 }

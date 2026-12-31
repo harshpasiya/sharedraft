@@ -8,7 +8,7 @@ export interface Draft { title?: string; content?: JSONContent }
 export type SaveState =
   | { kind: "saved" } | { kind: "unsaved" } | { kind: "saving" }
   | { kind: "retrying"; message: string }  // will try again by itself
-  | { kind: "conflict"; message: string }  // someone else saved first
+  | { kind: "conflict"; message: string }  // someone else saved first, or edit access was removed
   | { kind: "stopped"; message: string };  // needs a change from the user
 
 const DELAY = 800;
@@ -46,7 +46,7 @@ export function useAutosave(id: string, initialVersion: number) {
         pending.current = { ...draft, ...(pending.current ?? {}) }; // newer edits win
         const status = error instanceof RequestError ? error.status : 0;
         const message = messageOf(error);
-        if (status === 409) {
+        if (status === 409 || status === 403 || status === 404) {
           blocked.current = true;
           setState({ kind: "conflict", message });
         } else if (status === 0 || status >= 500) {

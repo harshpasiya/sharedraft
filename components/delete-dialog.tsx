@@ -18,7 +18,6 @@ export function DeleteDialog({ documentId, title, onClose, beforeDelete }: {
       await api(`/api/documents/${documentId}`, "DELETE");
       beforeDelete();
       router.push("/documents");
-      router.refresh();
     } catch (e) {
       setError(messageOf(e));
       setBusy(false);

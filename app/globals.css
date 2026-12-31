@@ -112,6 +112,8 @@ strong, b { font-weight: 600; }
 .card-meta .avatar { width: 20px; height: 20px; font-size: 8.5px; }
 .tag { margin-left: auto; padding: 1px 8px; border-radius: 6px; background: #dde1f0; color: var(--ink); font-size: 12px; }
 time { min-height: 20px; color: var(--muted); font-size: 13px; }
+.waiting { margin-top: 84px; }
+.waiting .sheet { border-top-color: var(--line); }
 .empty { max-width: 520px; padding: 22px; border: 1.5px dashed #b6bdd8; border-radius: 12px; color: var(--muted); }
 
 /* Editor */

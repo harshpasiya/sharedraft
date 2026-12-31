@@ -17,8 +17,9 @@ async function connect(): Promise<Db> {
     return { query: async (text, params) => (await pool.query(text, params)).rows };
   }
   if (process.env.VERCEL) throw new Error("DATABASE_URL is required in production.");
-  mkdirSync(".data", { recursive: true });
-  return openEmbedded("./.data/pg");
+  const folder = process.env.DATA_DIR ?? "./.data";
+  mkdirSync(folder, { recursive: true });
+  return openEmbedded(`${folder}/pg`);
 }
 
 export async function openEmbedded(path?: string): Promise<Db> {

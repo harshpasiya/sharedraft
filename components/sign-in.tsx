@@ -21,7 +21,6 @@ export function SignIn({ joinToken }: { joinToken?: string }) {
       await request;
       const joined = joinToken && (await api<{ id: string }>(`/api/join/${joinToken}`, "POST"));
       router.push(joined ? `/documents/${joined.id}` : "/documents");
-      router.refresh();
     } catch (e) {
       setError(messageOf(e));
       setBusy(false);

@@ -23,7 +23,13 @@
 
 ## What I sent back
 
-The first complete version had only three demo people. It met the brief, but nobody could share with a real person. I asked for real accounts, so that I could upload a document and give access to anyone. That became sign-up, sharing by email and share links.
+**Only demo people.** The first complete version had three demo people. It met the brief, but nobody could share with a real person. I asked for real accounts, so that I could upload a document and give access to anyone. That became sign-up, sharing by email and share links.
+
+**A Back button that did nothing.** All tests passed, but when I used the app as someone with view-only access, I could not go back to my documents. The cause: a click made the editor add an empty last line by itself, the app tried to save it, the server refused, and Back kept waiting for that save. I asked for every workflow to be tested, not only the rules. The result:
+
+- The editor no longer changes a document by itself, so a click never counts as an edit.
+- If something cannot be saved, the app asks whether to stay or leave. Nobody gets stuck.
+- 20 browser tests now cover the full workflows. With the old code, the new tests fail, so they do catch this bug.
 
 ## What was rejected
 
@@ -34,7 +40,8 @@ The first complete version had only three demo people. It met the brief, but nob
 
 ## How the result was verified
 
-- **Correctness:** 29 automated tests against a real Postgres engine. They cover who can read, edit, share and delete, sign-up and password checks, share links, formatting that survives saving, two saves at the same moment, and each import type.
+- **Workflows:** 20 tests in a real browser, with separate people in separate sessions. They include going offline, losing access while typing, two people editing at once, bad uploads and a phone-size screen.
+- **Correctness:** 30 automated tests against a real Postgres engine. They cover who can read, edit, share and delete, sign-up and password checks, share links, formatting that survives saving, two saves at the same moment, and each import type.
 - **Security:** requests sent straight to the API, bypassing the screens. A stranger gets 404, a forged cookie gets 401, and an editor who tries to share or delete gets 403.
 - **Experience:** the main flow in a browser as different people: create, format, rename, share, view only, conflict, and access removed while the page was open.
 - **Live site:** the access rules, Word import, sharing and conflict message were checked again after deployment. Opening a document from India showed its text in about 0.7 seconds, with 326 KB downloaded in total.

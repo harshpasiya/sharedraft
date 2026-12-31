@@ -14,6 +14,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown, init?
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       headers: body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
       cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
       ...init,
     });
   } catch {

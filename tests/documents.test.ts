@@ -125,6 +125,17 @@ describe("saving", () => {
     expect((await getDocument(db, "asha", id)).version).toBe(2);
   });
 
+  it("rejects links that could run code", async () => {
+    const link = (href: string) => ({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "x", marks: [{ type: "link", attrs: { href } }] }] }],
+    });
+    for (const href of ["javascript:alert(1)", " JavaScript:alert(1)", "data:text/html,x"]) {
+      await expect(saveDocument(db, "asha", id, { baseVersion: 1, content: link(href) })).rejects.toMatchObject({ status: 400 });
+    }
+    await expect(saveDocument(db, "asha", id, { baseVersion: 1, content: link("https://example.com") })).resolves.toEqual({ version: 2 });
+  });
+
   it("rejects blank names and content the editor cannot open", async () => {
     await expect(saveDocument(db, "asha", id, { baseVersion: 1, title: "   " })).rejects.toMatchObject({ status: 400 });
     await expect(saveDocument(db, "asha", id, { baseVersion: 1, content: { type: "script" } })).rejects.toMatchObject({ status: 400 });

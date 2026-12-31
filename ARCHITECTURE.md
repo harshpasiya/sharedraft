@@ -62,5 +62,5 @@ Live cursors, comments, version history, folders, search, images and tables.
 
 1. **Version history.** Saves already carry version numbers, so keeping snapshots and restoring one is a small step. It would also soften conflicts.
 2. **Email:** verify addresses, reset passwords and send invitations.
-3. **Browser tests in CI** for the share and conflict flows, which were checked by hand here.
+3. **Run both test suites in CI** on every push. Today they run locally.
 4. **Export** to Markdown and Word.

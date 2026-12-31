@@ -25,7 +25,8 @@ Open http://localhost:3000. Data is saved in `./.data` using PGlite, a Postgres 
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs the automated tests |
+| `npm test` | Runs 30 tests of the access, saving, account and import rules |
+| `npm run test:browser` | Runs 20 tests of the full workflows in a real browser. Needs Google Chrome installed |
 | `npm run typecheck` | Checks types |
 | `npm run build && npm start` | Runs the production build |
 

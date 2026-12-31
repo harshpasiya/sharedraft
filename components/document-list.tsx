@@ -2,14 +2,27 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, messageOf } from "@/lib/client";
 import type { DocumentSummary } from "@/lib/documents";
 import { Avatar, personClass } from "./avatar";
 import { TimeAgo } from "./time-ago";
 
-export function DocumentList({ documents }: { documents: DocumentSummary[] }) {
+let lastShown = 0;
+
+export function DocumentList({ documents, renderedAt }: { documents: DocumentSummary[]; renderedAt: number }) {
   const router = useRouter();
+
+  useEffect(() => {
+    // The browser's Back button brings back the old list, so ask for a new one.
+    if (lastShown === renderedAt) router.refresh();
+    lastShown = renderedAt;
+    // Newly shared documents appear when the person returns to this window.
+    const refresh = () => router.refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [renderedAt, router]);
+
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<"create" | "import" | null>(null);
   const [error, setError] = useState("");
@@ -20,7 +33,8 @@ export function DocumentList({ documents }: { documents: DocumentSummary[] }) {
     setError("");
     try {
       const { id, notice } = await action();
-      router.push(`/documents/${id}${notice ? `?notice=${encodeURIComponent(notice)}` : ""}`);
+      if (notice) sessionStorage.setItem(`notice:${id}`, notice);
+      router.push(`/documents/${id}`);
     } catch (e) {
       setError(messageOf(e));
       setBusy(null);
