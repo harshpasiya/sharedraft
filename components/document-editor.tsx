@@ -59,7 +59,7 @@ export function DocumentEditor({ user, initial, notice }: { user: User; initial:
         setRole(latest.role);
         if (latest.version > version.current) {
           show(latest);
-          setMessage(`Updated with changes from ${latest.updatedByName}.`);
+          setMessage(`Updated with changes from ${latest.updatedBy === user.id ? "your other tab" : latest.updatedByName}.`);
         }
       } catch (error) {
         if (!stopped && error instanceof RequestError && error.status === 404) setNoAccess(true);
@@ -68,7 +68,7 @@ export function DocumentEditor({ user, initial, notice }: { user: User; initial:
     const interval = setInterval(check, CHECK_EVERY);
     window.addEventListener("focus", check);
     return () => { stopped = true; clearInterval(interval); window.removeEventListener("focus", check); };
-  }, [editor, initial.id, isClean, noAccess, show, version]);
+  }, [editor, initial.id, isClean, noAccess, show, user.id, version]);
 
   function renamed() {
     const clean = title.replace(/\s+/g, " ").trim();

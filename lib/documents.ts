@@ -12,7 +12,7 @@ export interface DocumentSummary {
 }
 export interface DocumentDetail {
   id: string; title: string; content: JSONContent; version: number; role: Role;
-  ownerName: string; updatedByName: string; updatedAt: string;
+  ownerName: string; updatedBy: string; updatedByName: string; updatedAt: string;
 }
 export interface Share { userId: string; name: string; email: string; role: ShareRole }
 
@@ -44,7 +44,7 @@ export async function listDocuments(db: Db, userId: string): Promise<DocumentSum
 export async function getDocument(db: Db, userId: string, id: string): Promise<DocumentDetail> {
   if (!UUID.test(id)) throw new AppError(404, NOT_FOUND);
   const [doc] = await db.query<DocumentDetail>(
-    `select d.id, d.title, d.content, d.version, o.name as "ownerName", e.name as "updatedByName",
+    `select d.id, d.title, d.content, d.version, o.name as "ownerName", d.updated_by as "updatedBy", e.name as "updatedByName",
             d.updated_at as "updatedAt",
             case when d.owner_id = $1 then 'owner' else s.role end as role
        from documents d
@@ -91,7 +91,9 @@ export async function saveDocument(
   );
   if (!row) {
     const latest = await getDocument(db, userId, id);
-    throw new AppError(409, `${latest.updatedByName} saved changes to this document while you were editing.`);
+    throw new AppError(409, latest.updatedBy === userId
+      ? "You saved changes to this document in another tab."
+      : `${latest.updatedByName} saved changes to this document while you were editing.`);
   }
   return row;
 }
