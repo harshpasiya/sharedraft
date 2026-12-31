@@ -8,9 +8,9 @@ Built for the Ajaia AI-Native Full Stack Developer assignment.
 
 ## Demo
 
-[![Watch the demo](media/demo-poster.jpg)](media/Sharedraft-Demo.mp4)
+https://github.com/user-attachments/assets/10d4622c-9f49-4d97-aae4-8d2d221a2d33
 
-An 80-second screen recording of the app, without sound.
+An 80-second screen recording of the app, without sound. If it does not play here, [open the video file](media/Sharedraft-Demo.mp4).
 
 ## Run it locally
 
